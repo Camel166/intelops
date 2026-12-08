@@ -1,0 +1,12 @@
+
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "intelops",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./IntelOps_Dashboard",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}
