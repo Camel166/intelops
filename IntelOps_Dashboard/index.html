@@ -84,6 +84,38 @@
         <form id="vtFileForm" class="ioc-form"><label>Choose file<input id="vtFile" type="file" required></label><button class="btn btn-secondary" type="submit" id="vtFileBtn">Upload for analysis</button></form>
         <p id="vtFileMessage" class="form-message" aria-live="polite">Do not upload confidential, personal, or proprietary files.</p>
       </article>
+      
+      <article class="panel add-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Retrieve file analysis report</h2>
+            <p>Paste the Analysis ID received after uploading a file.</p>
+          </div>
+        </div>
+
+        <form id="vtAnalysisForm" class="ioc-form">
+          <label>
+            VirusTotal Analysis ID
+            <input
+              id="vtAnalysisId"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="Paste your Analysis ID here"
+            >
+          </label>
+          <button
+            class="btn btn-primary"
+            type="submit"
+            id="vtAnalysisBtn"
+          >Get Analysis Report</button>
+        </form>
+
+        <p id="vtAnalysisMessage" class="form-message" aria-live="polite">
+          Enter the Analysis ID returned after file upload.
+        </p>
+      </article>
+
     </section>
 
     <section class="page" id="analytics">
