@@ -79,9 +79,10 @@ export default {
         if (!upstream.ok) return cleanError(data?.error?.message || `VirusTotal upload failed (HTTP ${upstream.status}).`, upstream.status === 429 ? 429 : 502);
         return json({ analysisId: data?.data?.id || null, message: "File submitted. Analysis may take a short time; use the analysis ID to retrieve the report." }, 202);
       }
-      const analysisMatch = url.pathname.match(/^\/api\/vt\/analysis\/([A-Za-z0-9_-]+)$/);
+      const analysisMatch = url.pathname.match(/^\/api\/vt\/analysis\/([A-Za-z0-9_%=+-]+)$/);
       if (request.method === "GET" && analysisMatch) {
-        const result = await vtFetch(`/analyses/${encodeURIComponent(analysisMatch[1])}`, env.VIRUSTOTAL_API_KEY);
+        const analysisId = decodeURIComponent(analysisMatch[1]);
+        const result = await vtFetch(`/analyses/${encodeURIComponent(analysisId)}`, env.VIRUSTOTAL_API_KEY);
         if (!result.ok) return cleanError(result.detail, result.status === 429 ? 429 : 502);
         const a = result.data?.data?.attributes || {};
         return json({ status: a.status || "queued", stats: a.stats || null, results: a.results || null, analysisId: analysisMatch[1] });
