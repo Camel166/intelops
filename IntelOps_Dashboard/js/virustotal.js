@@ -49,4 +49,66 @@
     finally { btn.disabled = false; btn.textContent = "Upload for analysis"; }
   });
   checkHealth();
+  
+  $("vtAnalysisForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const id = $("vtAnalysisId").value.trim();
+    const btn = $("vtAnalysisBtn");
+
+    if (!id) {
+      setMessage("vtAnalysisMessage", "Enter an Analysis ID.", "error");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Checking report…";
+
+    try {
+      const data = await api(
+        `/api/vt/analysis/${encodeURIComponent(id)}`
+      );
+
+      if (data.status !== "completed") {
+        setMessage(
+          "vtAnalysisMessage",
+          `Analysis status: ${data.status || "queued"}. Wait briefly and try again.`,
+          "success"
+        );
+        return;
+      }
+
+      const engines = Object.entries(data.results || {}).map(
+        ([engine, result]) => ({
+          engine,
+          result: result?.result || result?.category || "—",
+          category: result?.category || "—",
+          method: result?.method || "—"
+        })
+      );
+
+      showResult({
+        id: "Uploaded file analysis",
+        stats: data.stats || {},
+        engines,
+        permalink: null,
+        lastAnalysisDate: null
+      });
+
+      setMessage(
+        "vtAnalysisMessage",
+        `Analysis completed. ${engines.length} engine results retrieved.`,
+        "success"
+      );
+
+    } catch (err) {
+      setMessage("vtAnalysisMessage", err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Get Analysis Report";
+    }
+  });
+
+  checkHealth();
+
 })();
