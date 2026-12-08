@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelOps | SOC Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">IO</span><div><b>IntelOps</b><small>THREAT INTELLIGENCE</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="nav-link active" href="#overview" data-page="overview"><span>▦</span> SOC Overview</a>
+      <a class="nav-link" href="#iocs" data-page="iocs"><span>⌕</span> IOC Explorer</a>
+      <a class="nav-link" href="#virustotal" data-page="virustotal"><span>◈</span> VirusTotal Scan</a>
+      <a class="nav-link" href="#guide" data-page="guide"><span>ⓘ</span> IOC Guide</a>
+      <a class="nav-link" href="#analytics" data-page="analytics"><span>◷</span> Threat Analytics</a>
+      <a class="nav-link" href="#feeds" data-page="feeds"><span>⇄</span> Feed Monitoring</a>
+      <a class="nav-link" href="#lifecycle" data-page="lifecycle"><span>◴</span> IOC Lifecycle</a>
+      <a class="nav-link" href="#reports" data-page="reports"><span>▤</span> Reports & Export</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span> CSV dataset mode<small>Local snapshot inventory</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+      <div class="crumb">IntelOps <span>/</span> <b id="pageName">SOC Overview</b></div>
+      <div class="top-actions"><span class="environment" id="environmentStatus">CSV DATASETS</span><div class="avatar">SOC</div></div>
+    </header>
+
+    <section class="page active" id="overview">
+      <div class="page-heading"><div><p class="eyebrow">SECURITY OPERATIONS CENTER</p><h1>SOC Overview</h1><p class="muted">A consolidated view of bundled snapshot indicators and your own saved entries.</p></div><button class="btn btn-secondary" id="refreshBtn">↻ Refresh view</button></div>
+      <div class="notice" id="dataNotice">Loading bundled IOC datasets…</div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Total unique IOCs</span><span class="stat-icon purple">◎</span></div><strong id="totalIocs">—</strong><small>Bundled + manually added, duplicates excluded</small></article>
+        <article class="stat-card"><div class="stat-top"><span>IP addresses</span><span class="stat-icon blue">⌁</span></div><strong id="ipCount">—</strong><small>IPv4 / IPv6 indicators</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Domains & URLs</span><span class="stat-icon orange">⌘</span></div><strong id="networkCount">—</strong><small>Domains & URLs</small></article>
+        <article class="stat-card"><div class="stat-top"><span>File hashes</span><span class="stat-icon green">▧</span></div><strong id="hashCount">—</strong><small>MD5 / SHA1 / SHA256</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel wide"><div class="panel-head"><div><h2>IOC collection activity</h2><p>No observation dates are included in the CSV snapshots</p></div><span class="chip">Last 7 days</span></div><div class="empty-state">Timeline will be available when feed timestamps are collected.</div></article>
+        <article class="panel"><div class="panel-head"><div><h2>IOC distribution</h2><p>By indicator type</p></div></div><div class="chart-wrap doughnut"><div id="typeChart" class="offline-doughnut"></div></div><div class="legend"><span><i class="dot purple-bg"></i> IP address</span><span><i class="dot blue-bg"></i> Domain / URL</span><span><i class="dot orange-bg"></i> File hash</span></div></article>
+      </div>
+      <article class="panel table-panel"><div class="panel-head"><div><h2>IOC inventory preview</h2><p>Sample records from the loaded public IOC snapshots</p></div><a href="#iocs" class="text-link">View IOC explorer →</a></div><div class="table-scroll"><table><thead><tr><th>Indicator</th><th>Type</th><th>Source file</th><th>Confidence</th><th>Last seen</th><th>Status</th></tr></thead><tbody id="recentTable"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="iocs">
+      <div class="page-heading"><div><p class="eyebrow">INDICATOR MANAGEMENT</p><h1>IOC Explorer</h1><p class="muted">Search, filter, add, and manage indicators in your local inventory.</p></div><button class="btn btn-primary" id="exportBtn">↓ Export CSV</button></div>
+      <article class="panel add-panel">
+        <div class="panel-head"><div><h2>Add an IOC manually</h2><p>Entries are saved in this browser and included in every dashboard statistic.</p></div><span class="chip">LOCAL STORAGE</span></div>
+        <form id="addIOCForm" class="ioc-form">
+          <label>Indicator type<select id="newType" required><option value="IPv4">IPv4</option><option value="IPv6">IPv6</option><option value="Domain">Domain</option><option value="URL">URL</option><option value="MD5">MD5 hash</option><option value="SHA1">SHA1 hash</option><option value="SHA256">SHA256 hash</option></select></label>
+          <label>IOC value<input id="newValue" required autocomplete="off" placeholder="e.g. 203.0.113.10 or suspicious.example"></label>
+          <label>Source / note (optional)<input id="newSource" autocomplete="off" placeholder="e.g. Lab observation, class exercise"></label>
+          <button class="btn btn-primary" type="submit">＋ Add IOC</button>
+        </form>
+        <p id="formMessage" class="form-message" aria-live="polite">Only add indicators you have a legitimate reason to track. Duplicate values are blocked.</p>
+      </article>
+      <div class="panel filters"><input id="searchInput" type="search" placeholder="Search IOC value, tag or source…"><select id="typeFilter"><option value="">All types</option><option>IPv4</option><option>IPv6</option><option>Domain</option><option>URL</option><option>MD5</option><option>SHA1</option><option>SHA256</option></select></div>
+      <article class="panel table-panel"><div class="panel-head"><div><h2>Indicators</h2><p id="resultCount">Loading IOC inventory…</p></div><span class="chip">CSV snapshot</span></div><div class="table-scroll"><table><thead><tr><th>Indicator</th><th>Type</th><th>Source file</th><th>Confidence</th><th>First seen</th><th>Manual entry</th></tr></thead><tbody id="iocTable"></tbody></table></div></article>
+      <p class="footnote">Bundled records are snapshot data. Manual entries are stored only in this browser. A listed IOC is not proof of current malicious activity; validate before operational use.</p>
+    </section>
+
+    <section class="page" id="virustotal">
+      <div class="page-heading"><div><p class="eyebrow">LIVE THREAT INTELLIGENCE</p><h1>VirusTotal Lookup</h1><p class="muted">Check IP addresses, domains, URLs and file hashes against VirusTotal.</p></div><span class="chip">SERVER-SIDE API</span></div>
+      <article class="panel add-panel">
+        <div class="panel-head"><div><h2>Lookup an indicator</h2><p>Your API key stays on the Cloudflare Worker and is never sent to this browser.</p></div><span class="status-pill connected" id="vtConnectionState">Checking API…</span></div>
+        <form id="vtLookupForm" class="ioc-form">
+          <label>Indicator type<select id="vtType"><option value="ip">IP address</option><option value="domain">Domain</option><option value="url">URL</option><option value="hash">File hash (MD5/SHA1/SHA256)</option></select></label>
+          <label>Indicator value<input id="vtValue" required autocomplete="off" placeholder="Enter IP, domain, URL or hash"></label>
+          <button class="btn btn-primary" type="submit" id="vtLookupBtn">Search VirusTotal</button>
+        </form>
+        <p id="vtMessage" class="form-message" aria-live="polite">Use only indicators you are authorised to investigate. VirusTotal results are community/vendor detections, not a definitive verdict.</p>
+      </article>
+      <article class="panel" id="vtResultPanel" hidden>
+        <div class="panel-head"><div><h2 id="vtResultTitle">Analysis result</h2><p id="vtResultMeta">VirusTotal report</p></div><span class="chip" id="vtVerdict">—</span></div>
+        <div class="stats-grid four"><article class="stat-card"><span>Malicious</span><strong id="vtMalicious">—</strong></article><article class="stat-card"><span>Suspicious</span><strong id="vtSuspicious">—</strong></article><article class="stat-card"><span>Harmless</span><strong id="vtHarmless">—</strong></article><article class="stat-card"><span>Undetected</span><strong id="vtUndetected">—</strong></article></div>
+        <div class="table-scroll"><table><thead><tr><th>Engine</th><th>Result</th><th>Category</th><th>Method</th></tr></thead><tbody id="vtEngineTable"><tr><td colspan="4">No result loaded.</td></tr></tbody></table></div>
+      </article>
+      <article class="panel add-panel">
+        <div class="panel-head"><div><h2>Upload a file for analysis</h2><p>Maximum file size: 32 MB. VirusTotal may process uploaded samples under its terms.</p></div></div>
+        <form id="vtFileForm" class="ioc-form"><label>Choose file<input id="vtFile" type="file" required></label><button class="btn btn-secondary" type="submit" id="vtFileBtn">Upload for analysis</button></form>
+        <p id="vtFileMessage" class="form-message" aria-live="polite">Do not upload confidential, personal, or proprietary files.</p>
+      </article>
+    </section>
+
+    <section class="page" id="analytics">
+      <div class="page-heading"><div><p class="eyebrow">INTELLIGENCE INSIGHTS</p><h1>Threat Analytics</h1><p class="muted">Explore the distribution of indicators in the loaded CSV inventory.</p></div></div>
+      <div class="notice">Charts are calculated from the loaded CSV records. Confidence scores, source attribution and observation dates are not provided by these datasets.</div>
+      <div class="content-grid"><article class="panel"><div class="panel-head"><div><h2>Indicators by type</h2><p>Unique IOC records</p></div></div><div class="chart-wrap"><div id="sourceChart" class="offline-bars"></div></div></article><article class="panel"><div class="panel-head"><div><h2>IOC categories</h2><p>Network indicators and file hashes</p></div></div><div class="chart-wrap"><div id="confidenceChart" class="offline-doughnut"></div></div></article></div>
+    </section>
+
+    <section class="page" id="feeds">
+      <div class="page-heading"><div><p class="eyebrow">LOCAL DATASETS</p><h1>CSV Dataset Monitoring</h1><p class="muted">Review the bundled snapshot and your locally saved manual entries.</p></div><button class="btn btn-secondary" id="reloadDatasetsBtn">↻ Reload datasets</button></div>
+      <div class="notice" id="datasetStatus">Waiting for CSV dataset load…</div>
+      <div class="stats-grid three">
+        <article class="stat-card"><div class="stat-top"><span>Domains CSV</span><span class="status-pill pending" id="domainsStatus">Waiting</span></div><strong id="domainsCount">—</strong><small>domains.csv records</small></article>
+        <article class="stat-card"><div class="stat-top"><span>IP addresses CSV</span><span class="status-pill pending" id="ipsStatus">Waiting</span></div><strong id="ipsCount">—</strong><small>IPv4 and IPv6 records</small></article>
+        <article class="stat-card"><div class="stat-top"><span>File hashes CSV</span><span class="status-pill pending" id="hashesStatus">Waiting</span></div><strong id="hashesCount">—</strong><small>MD5, SHA1 and SHA256 records</small></article>
+      </div>
+      <div class="stats-grid two">
+        <article class="stat-card"><div class="stat-top"><span>Total unique IOC count</span><span class="stat-icon purple">◎</span></div><strong id="datasetUniqueCount">—</strong><small>After duplicate removal</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Dataset loading status</span><span class="stat-icon green">▧</span></div><strong id="datasetLoadState">Loading</strong><small id="datasetLoadDetail">Checking local CSV files</small></article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><h2>Dataset files</h2><p>Bundled snapshot inventory and browser-saved additions</p></div></div><div class="table-scroll"><table><thead><tr><th>File</th><th>Purpose</th><th>Records</th><th>Status</th></tr></thead><tbody id="datasetFileTable"><tr><td colspan="4">Loading dataset details…</td></tr></tbody></table></div></article>
+      <p class="footnote">This page monitors local CSV snapshots only. No external threat-intelligence API or live feed connection is configured.</p>
+    </section>
+
+    <section class="page" id="lifecycle">
+      <div class="page-heading"><div><p class="eyebrow">INDICATOR FRESHNESS</p><h1>IOC Lifecycle</h1><p class="muted">Review lifecycle metadata availability. Observation dates are not included in the current CSV snapshots.</p></div></div>
+      <div class="notice">Age is a freshness signal, not proof that an indicator is harmless. Calculate lifecycle states using first_seen, last_seen and your configured expiry policy.</div>
+      <div class="stats-grid three"><article class="stat-card"><span>New indicators</span><strong>—</strong><small>Awaiting live database data</small></article><article class="stat-card"><span>Recently observed</span><strong>—</strong><small>Awaiting live database data</small></article><article class="stat-card"><span>Expired / aged out</span><strong>—</strong><small>Awaiting expiry policy</small></article></div>
+      <article class="panel"><div class="panel-head"><div><h2>Lifecycle policy</h2><p>Suggested starting point; configure to suit your project.</p></div></div><ul class="policy-list"><li><b>New</b><span>First observed within the last 24 hours</span></li><li><b>Recent</b><span>Observed within the last 7 days</span></li><li><b>Aging</b><span>Not observed for 7–30 days</span></li><li><b>Expired</b><span>Past your configured retention/expiry threshold</span></li></ul></article>
+    </section>
+
+    <section class="page" id="guide">
+      <div class="page-heading"><div><p class="eyebrow">PROJECT KNOWLEDGE BASE</p><h1>IOC Guide & Security Awareness</h1><p class="muted">What indicators mean, why they matter, and how to respond responsibly.</p></div></div>
+      <article class="panel guide-panel"><h2>1. What is an IOC?</h2><p>An <b>Indicator of Compromise (IOC)</b> is an observable piece of technical evidence that may suggest a system, account, network, or file has been involved in malicious activity. Security teams use IOCs to search logs and endpoints for possible threats.</p><div class="guide-grid"><div><b>IP address</b><p>May identify a host communicating with suspicious infrastructure.</p></div><div><b>Domain / URL</b><p>May point to phishing pages, malware delivery, or command-and-control services.</p></div><div><b>File hash</b><p>A digital fingerprint used to recognize a specific file sample.</p></div></div><p class="guide-note">An IOC is a clue, not a verdict. Shared hosting, reassigned IPs, benign files, and old indicators can create false positives. Check context, freshness, and more than one source before taking action.</p></article>
+      <article class="panel guide-panel"><h2>2. What happens if IOCs are ignored?</h2><ul class="guide-list"><li><b>Undetected compromise:</b> an attacker may keep access to a device or account.</li><li><b>Data theft:</b> sensitive or business information may be copied out without timely detection.</li><li><b>Malware spread:</b> an infected endpoint may contact attacker infrastructure or affect other systems.</li><li><b>Service disruption:</b> ransomware or destructive activity may interrupt operations.</li><li><b>Higher recovery cost:</b> delayed detection can increase investigation, containment, and restoration effort.</li></ul></article>
+      <article class="panel guide-panel"><h2>3. Recommended response / remedy</h2><ol class="guide-list numbered"><li><b>Validate:</b> confirm the indicator type and value; check context, timestamp, and source reliability.</li><li><b>Search:</b> look for matches in DNS, proxy, firewall, endpoint, email, and authentication logs.</li><li><b>Correlate:</b> connect the IOC with related alerts, affected assets, users, and observed behaviour.</li><li><b>Contain:</b> when evidence supports it, isolate affected devices or block malicious destinations using approved procedures.</li><li><b>Eradicate and recover:</b> remove the cause, reset exposed credentials where needed, patch weaknesses, and restore safely.</li><li><b>Document and monitor:</b> record evidence and actions, then watch for repeat activity.</li></ol><p class="guide-note">Do not automatically block every listed IOC. Confirm the risk and business impact first, especially for shared IP addresses or domains.</p></article>
+      <article class="panel guide-panel"><h2>4. How to explain this IntelOps dashboard</h2><p>IntelOps is a client-side IOC inventory and awareness dashboard. It loads a fixed, bundled CSV snapshot and lets the presenter add custom indicators. The application validates common IOC formats, blocks duplicate type/value pairs, saves manual entries in the browser, and recalculates totals and charts from the deduplicated inventory.</p><p><b>Data transparency:</b> bundled records do not include reliable confidence scores or first/last-seen timestamps. Those values are intentionally shown as unavailable instead of being invented. Manual records are labelled separately. No live threat-intelligence API is connected.</p><p><b>Persistence:</b> manually entered records remain in the same browser profile through refreshes because they are stored in browser local storage. Clearing browser site data or using another browser/profile will not carry them over. Export the inventory CSV to keep a separate copy.</p><p><b>Limitations:</b> this is an educational demonstration, not a production SOC or an automated malware verdict engine. Use trusted tools and incident-response procedures to validate real-world threats.</p></article>
+    </section>
+
+    <section class="page" id="reports">
+      <div class="page-heading"><div><p class="eyebrow">OUTPUT & EVIDENCE</p><h1>Reports & Export</h1><p class="muted">Export filtered indicators for analysis and reporting.</p></div></div>
+      <article class="panel report-card"><div class="report-icon">▤</div><div><h2>IOC inventory export</h2><p>Download the currently filtered indicators from the bundled CSV datasets.</p><button class="btn btn-primary" id="exportBtn2">↓ Download CSV</button></div></article>
+    </section>
+    <footer>IntelOps • Cyber Threat Intelligence Aggregator & IOC Dashboard <span>CSV inventory + optional VirusTotal live lookups</span></footer>
+  </main>
+  <script src="js/seed-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/virustotal.js"></script>
+</body>
+</html>
