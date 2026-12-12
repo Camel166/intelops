@@ -44,7 +44,11 @@
     e.preventDefault(); const file = $("vtFile").files[0]; if (!file) return; const btn = $("vtFileBtn");
     if (file.size > 32 * 1024 * 1024) { setMessage("vtFileMessage", "File exceeds the 32 MB upload limit.", "error"); return; }
     btn.disabled = true; btn.textContent = "Uploading…";
-    try { const fd = new FormData(); fd.append("file", file); const data = await api("/api/vt/files", { method: "POST", body: fd }); setMessage("vtFileMessage", `${data.message} Analysis ID: ${data.analysisId || "not returned"}`, "success"); }
+    try { const fd = new FormData(); fd.append("file", file); const data = await api("/api/vt/files", { method: "POST", body: fd }); setMessage(
+  "vtFileMessage",
+  `File uploaded successfully! Analysis ID: ${data.analysisId || "Not returned"}`,
+  "success"
+); }
     catch (err) { setMessage("vtFileMessage", err.message, "error"); }
     finally { btn.disabled = false; btn.textContent = "Upload for analysis"; }
   });
