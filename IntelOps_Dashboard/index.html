@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-mark">IO</span>
@@ -38,6 +39,7 @@
   </aside>
 
   <main class="main">
+
     <header class="topbar">
       <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
       <div class="crumb">IntelOps <span>/</span> <b id="pageName">SOC Overview</b></div>
@@ -66,19 +68,16 @@
           <strong id="totalIocs">—</strong>
           <small>All unique indicators in the central inventory</small>
         </article>
-
         <article class="stat-card">
           <div class="stat-top"><span>IP addresses</span><span class="stat-icon blue">⌁</span></div>
           <strong id="ipCount">—</strong>
           <small>IPv4 / IPv6 indicators</small>
         </article>
-
         <article class="stat-card">
           <div class="stat-top"><span>Domains & URLs</span><span class="stat-icon orange">⌘</span></div>
           <strong id="networkCount">—</strong>
           <small>Domains and URLs</small>
         </article>
-
         <article class="stat-card">
           <div class="stat-top"><span>File hashes</span><span class="stat-icon green">▧</span></div>
           <strong id="hashCount">—</strong>
@@ -175,17 +174,14 @@
               <option value="SHA256">SHA256 hash</option>
             </select>
           </label>
-
           <label>
             IOC value
             <input id="newValue" required autocomplete="off" placeholder="e.g. 203.0.113.10 or suspicious.example">
           </label>
-
           <label>
             Source / note (optional)
             <input id="newSource" autocomplete="off" placeholder="e.g. Lab observation, class exercise">
           </label>
-
           <button class="btn btn-primary" type="submit">＋ Add IOC</button>
         </form>
 
@@ -216,7 +212,6 @@
           </div>
           <span class="chip">Central inventory</span>
         </div>
-
         <div class="table-scroll">
           <table>
             <thead>
@@ -241,6 +236,7 @@
 
     <!-- VIRUSTOTAL -->
     <section class="page" id="virustotal">
+
       <div class="page-heading">
         <div>
           <p class="eyebrow">LIVE THREAT INTELLIGENCE</p>
@@ -250,6 +246,7 @@
         <span class="chip">SERVER-SIDE API</span>
       </div>
 
+      <!-- INDICATOR LOOKUP -->
       <article class="panel add-panel">
         <div class="panel-head">
           <div>
@@ -269,12 +266,10 @@
               <option value="hash">File hash (MD5/SHA1/SHA256)</option>
             </select>
           </label>
-
           <label>
             Indicator value
             <input id="vtValue" required autocomplete="off" placeholder="Enter IP, domain, URL or hash">
           </label>
-
           <button class="btn btn-primary" type="submit" id="vtLookupBtn">Search VirusTotal</button>
         </form>
 
@@ -283,6 +278,7 @@
         </p>
       </article>
 
+      <!-- VIRUSTOTAL RESULTS -->
       <article class="panel" id="vtResultPanel" hidden>
         <div class="panel-head">
           <div>
@@ -311,6 +307,7 @@
         </div>
       </article>
 
+      <!-- FILE UPLOAD -->
       <article class="panel add-panel">
         <div class="panel-head">
           <div>
@@ -320,7 +317,10 @@
         </div>
 
         <form id="vtFileForm" class="ioc-form">
-          <label>Choose file<input id="vtFile" type="file" required></label>
+          <label>
+            Choose file
+            <input id="vtFile" type="file" required>
+          </label>
           <button class="btn btn-secondary" type="submit" id="vtFileBtn">Upload for analysis</button>
         </form>
 
@@ -328,6 +328,39 @@
           Do not upload confidential, personal, or proprietary files.
         </p>
       </article>
+
+      <!-- ANALYSIS ID: CORRECTLY INSIDE VIRUSTOTAL PAGE -->
+      <article class="panel add-panel vt-analysis-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Check an existing analysis</h2>
+            <p>Enter the Analysis ID returned by VirusTotal after uploading a file.</p>
+          </div>
+        </div>
+
+        <form id="vtAnalysisForm" class="ioc-form vt-analysis-form">
+          <label>
+            VirusTotal Analysis ID
+            <input
+              id="vtAnalysisId"
+              type="text"
+              required
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste your VirusTotal Analysis ID"
+            >
+          </label>
+
+          <button class="btn btn-primary" type="submit" id="vtAnalysisBtn">
+            Get Analysis Report
+          </button>
+        </form>
+
+        <p id="vtAnalysisMessage" class="form-message" aria-live="polite">
+          Enter an Analysis ID to retrieve its scan status and results.
+        </p>
+      </article>
+
     </section>
 
     <!-- THREAT ANALYTICS -->
@@ -351,7 +384,6 @@
           </div>
           <div class="chart-wrap"><div id="sourceChart" class="offline-bars"></div></div>
         </article>
-
         <article class="panel">
           <div class="panel-head">
             <div><h2>IOC categories</h2><p>Network indicators and file hashes</p></div>
@@ -380,13 +412,11 @@
           <strong id="domainsCount">—</strong>
           <small>domains.csv records</small>
         </article>
-
         <article class="stat-card">
           <div class="stat-top"><span>IP addresses CSV</span><span class="status-pill pending" id="ipsStatus">Waiting</span></div>
           <strong id="ipsCount">—</strong>
           <small>IPv4 and IPv6 records</small>
         </article>
-
         <article class="stat-card">
           <div class="stat-top"><span>File hashes CSV</span><span class="status-pill pending" id="hashesStatus">Waiting</span></div>
           <strong id="hashesCount">—</strong>
@@ -400,7 +430,6 @@
           <strong id="datasetUniqueCount">—</strong>
           <small>After duplicate removal</small>
         </article>
-
         <article class="stat-card">
           <div class="stat-top"><span>Dataset loading status</span><span class="stat-icon green">▧</span></div>
           <strong id="datasetLoadState">Loading</strong>
@@ -415,7 +444,6 @@
             <p>Central IOC inventory files</p>
           </div>
         </div>
-
         <div class="table-scroll">
           <table>
             <thead>
@@ -450,7 +478,7 @@
       <div class="stats-grid three">
         <article class="stat-card"><span>New indicators</span><strong>—</strong><small>Awaiting observation metadata</small></article>
         <article class="stat-card"><span>Recently observed</span><strong>—</strong><small>Awaiting observation metadata</small></article>
-        <article class="stat-card"><span>Expired / aged out</span><strong>—</strong><small>Awaiting expiry policy</small></article>
+        <article class="stat-card"><span>Expired / aged out</span><strong>—</strong><small>Awaiting observation metadata</small></article>
       </div>
 
       <article class="panel">
@@ -544,47 +572,12 @@
       IntelOps • Cyber Threat Intelligence Aggregator & IOC Dashboard
       <span>Central CSV inventory + optional VirusTotal live lookups</span>
     </footer>
+
   </main>
-  
-<div class="panel-head" style="margin-top: 24px;">
-  <div>
-    <h2>Check an existing analysis</h2>
-    <p>Enter the Analysis ID returned by VirusTotal after uploading a file.</p>
-  </div>
-</div>
-
-<form id="vtAnalysisForm" class="ioc-form">
-  <label>
-    VirusTotal Analysis ID
-    <input
-      id="vtAnalysisId"
-      type="text"
-      required
-      autocomplete="off"
-      placeholder="Paste your VirusTotal Analysis ID"
-    >
-  </label>
-
-  <button
-    class="btn btn-primary"
-    type="submit"
-    id="vtAnalysisBtn"
-  >
-    Get Analysis Report
-  </button>
-</form>
-
-<p
-  id="vtAnalysisMessage"
-  class="form-message"
-  aria-live="polite"
->
-  Enter an Analysis ID to retrieve its scan status and results.
-</p>
-
 
   <script src="js/seed-data.js"></script>
   <script src="js/app.js"></script>
   <script src="js/virustotal.js"></script>
+
 </body>
 </html>
