@@ -543,17 +543,33 @@ export default {
           }, 202);
         }
 
+      
+        // Retrieve a VirusTotal file analysis report
         const match = url.pathname.match(
-          /^\/api\/vt\/analysis\/([A-Za-z0-9_-]+)$/
+          /^\/api\/vt\/analysis\/([^/]+)$/
         );
 
         if (request.method === "GET" && match) {
+          let analysisId;
+
+          try {
+            analysisId = decodeURIComponent(match[1]);
+          } catch {
+            return error("Invalid Analysis ID.");
+          }
+
+          if (!/^[A-Za-z0-9_=-]+$/.test(analysisId)) {
+            return error("Invalid Analysis ID format.");
+          }
+
           const result = await vtFetch(
-            `/analyses/${match[1]}`,
+            `/analyses/${encodeURIComponent(analysisId)}`,
             env.VIRUSTOTAL_API_KEY
           );
 
-          if (!result.ok) return error(result.detail, 502);
+          if (!result.ok) {
+            return error(result.detail, result.status);
+          }
 
           const a = result.data?.data?.attributes || {};
 
@@ -563,6 +579,7 @@ export default {
             results: a.results || null
           });
         }
+
       }
 
       if (url.pathname.startsWith("/api/")) {
