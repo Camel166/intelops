@@ -21,3 +21,55 @@
 
 /* VirusTotal integration */
 #vtResultPanel[hidden]{display:none!important}.ioc-form input[type=file]{padding:10px}.stats-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}#vtResultMeta a{color:#8fa7ff;margin-left:4px}@media(max-width:760px){.stats-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* VIRUSTOTAL ANALYSIS ID RESPONSIVE FIX */
+
+.vt-analysis-panel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vt-analysis-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.vt-analysis-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: #a9b6cc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.vt-analysis-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.vt-analysis-form button {
+  min-height: 39px;
+  white-space: nowrap;
+}
+
+#virustotal,
+#virustotal .panel {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .vt-analysis-form {
+    grid-template-columns: 1fr;
+  }
+
+  .vt-analysis-form button {
+    width: 100%;
+  }
+}
