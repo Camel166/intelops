@@ -54,6 +54,61 @@
   });
   checkHealth();
   
+  
+  // FILE UPLOAD HANDLER
+  $("vtFileForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const file = $("vtFile").files[0];
+    if (!file) return;
+
+    const btn = $("vtFileBtn");
+
+    if (file.size > 32 * 1024 * 1024) {
+      setMessage("vtFileMessage", "File exceeds the 32 MB upload limit.", "error");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Uploading...";
+
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+
+      const data = await api("/api/vt/files", {
+        method: "POST",
+        body: fd
+      });
+
+      if (!data.analysisId) {
+        throw new Error("VirusTotal did not return an Analysis ID.");
+      }
+
+      $("vtAnalysisId").value = data.analysisId;
+
+      setMessage(
+        "vtFileMessage",
+        `File uploaded successfully! Analysis ID: ${data.analysisId}`,
+        "success"
+      );
+
+      setMessage(
+        "vtAnalysisMessage",
+        "Analysis ID filled automatically. Click Get Analysis Report.",
+        "success"
+      );
+
+    } catch (err) {
+      setMessage("vtFileMessage", err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Upload for analysis";
+    }
+  });
+
+
+  // CHECK ANALYSIS ID HANDLER
   $("vtAnalysisForm")?.addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -66,7 +121,7 @@
     }
 
     btn.disabled = true;
-    btn.textContent = "Checking report…";
+    btn.textContent = "Checking report...";
 
     try {
       const data = await api(
@@ -95,13 +150,12 @@
         id: "Uploaded file analysis",
         stats: data.stats || {},
         engines,
-        permalink: null,
-        lastAnalysisDate: null
+        permalink: null
       });
 
       setMessage(
         "vtAnalysisMessage",
-        `Analysis completed. ${engines.length} engine results retrieved.`,
+        `Analysis completed! ${engines.length} engine results retrieved.`,
         "success"
       );
 
