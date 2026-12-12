@@ -545,6 +545,43 @@
       <span>Central CSV inventory + optional VirusTotal live lookups</span>
     </footer>
   </main>
+  
+<div class="panel-head" style="margin-top: 24px;">
+  <div>
+    <h2>Check an existing analysis</h2>
+    <p>Enter the Analysis ID returned by VirusTotal after uploading a file.</p>
+  </div>
+</div>
+
+<form id="vtAnalysisForm" class="ioc-form">
+  <label>
+    VirusTotal Analysis ID
+    <input
+      id="vtAnalysisId"
+      type="text"
+      required
+      autocomplete="off"
+      placeholder="Paste your VirusTotal Analysis ID"
+    >
+  </label>
+
+  <button
+    class="btn btn-primary"
+    type="submit"
+    id="vtAnalysisBtn"
+  >
+    Get Analysis Report
+  </button>
+</form>
+
+<p
+  id="vtAnalysisMessage"
+  class="form-message"
+  aria-live="polite"
+>
+  Enter an Analysis ID to retrieve its scan status and results.
+</p>
+
 
   <script src="js/seed-data.js"></script>
   <script src="js/app.js"></script>
